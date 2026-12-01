@@ -607,7 +607,7 @@ class _DashboardState extends State<Dashboard> {
               ),
               const SizedBox(width: 9),
               Text(
-                'COPILOT',
+                'CHRONOS AI',
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1,
@@ -617,7 +617,7 @@ class _DashboardState extends State<Dashboard> {
               ),
               const Spacer(),
               Text(
-                'CONNECTED',
+                'ON-DEVICE',
                 style: TextStyle(
                   fontSize: 10,
                   letterSpacing: 1,
@@ -635,8 +635,8 @@ class _DashboardState extends State<Dashboard> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Copilot can use your tasks and events to create a useful day plan. '
-            'Choose Ask Copilot to get started.',
+            'Get a practical plan from your saved tasks, deadlines, and events. '
+            'Your data stays in CHRONOS.',
             style: theme.textTheme.bodyMedium?.copyWith(
               height: 1.5,
               color: theme.colorScheme.onSurfaceVariant,
@@ -652,7 +652,7 @@ class _DashboardState extends State<Dashboard> {
             child: Row(
               children: [
                 Text(
-                  'Ask Copilot',
+                  'Plan with CHRONOS AI',
                   style: TextStyle(
                     color: primary,
                     fontWeight: FontWeight.w600,

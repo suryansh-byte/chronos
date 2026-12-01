@@ -9,33 +9,37 @@ CHRONOS is a cross-platform Flutter time, task, and schedule application.
 - `lib/theme_controller.dart` exposes the app-wide theme mode.
 - `lib/app_store.dart` contains task, event, alarm, user, settings, and chat
   models, plus the local persistence store.
+- `lib/chronos_ai.dart` provides private, on-device task prioritization,
+  deadline handling, productivity summaries, and schedule planning.
 - `lib/notification_service.dart` manages platform notification setup and
   scheduling.
-- `lib/copilot_service.dart` communicates with the local Copilot service in
-  `copilot-service/`.
 
 ## Current data and account behavior
 
-Tasks, events, alarms, profile settings, theme selection, countdown state, and
-assistant conversation history are persisted on the device with
-`shared_preferences`. This is local app storage, not a cloud database or
-encrypted credential store. It does not sync between devices.
+Tasks (including estimated durations), events, alarms, profile settings, theme
+selection, countdown state, focus sessions, and assistant conversation history
+are persisted on the device with `shared_preferences`. When signed in with
+Google, the app syncs these records to the authenticated user's Firestore
+account. Records are account-scoped; the first sign-in seeds an empty cloud
+account from local data.
 
-The login and signup screens currently provide validated UI flows only. They
-do not authenticate users or create secure accounts. The saved profile is a
-local profile, not an authenticated user identity.
+Google sign-in is configured through Firebase Authentication. Task, schedule,
+and focus analytics use saved activity rather than demonstration records.
 
-Task completion timestamps are stored for future productivity reporting.
-Analytics charts and several productivity metrics still use demonstration
-data; they should not be treated as measured user history.
+## CHRONOS AI
 
-## Copilot assistant
+The assistant runs locally in the app; it does not require an AI account,
+network service, API key, or separate backend. It can save tasks from supported
+natural-language reminders, prioritize saved tasks by deadline and importance,
+show today's open tasks, and propose a day plan around saved events and task
+duration estimates. Schedule plans are suggestions and do not silently change
+calendar events.
 
-The assistant connects to the Node service in `copilot-service/`. Start that
-service separately and authenticate Copilot through its supported local
-authentication flow. The app does not bundle Copilot credentials. CHRONOS data
-is included in requests only when AI Suggestions is enabled; the assistant
-provides advice and cannot modify tasks or events.
+The planning engine is deterministic application logic, not a general-purpose
+language model. It does not answer arbitrary questions, browse the web, process
+voice, or infer unrecorded commitments. Enable Personalized AI Planning in
+Profile to let it inspect tasks, events, and focus records on this device;
+these records are not sent to an AI service.
 
 ## Notifications and platform limits
 

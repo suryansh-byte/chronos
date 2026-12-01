@@ -759,6 +759,7 @@ class TasksPageState extends State<TasksPage> {
     String category = task?.category ?? 'Study';
 
     TaskPriority priority = task?.priority ?? TaskPriority.medium;
+    int estimatedMinutes = task?.estimatedMinutes ?? 60;
 
     final result = await showModalBottomSheet<bool>(
       context: context,
@@ -840,6 +841,44 @@ class TasksPageState extends State<TasksPage> {
                           prefixIcon: Icon(Icons.notes_rounded),
                           border: OutlineInputBorder(),
                         ),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        'Estimated Time',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      DropdownButtonFormField<int>(
+                        initialValue: estimatedMinutes,
+                        decoration: const InputDecoration(
+                          border: OutlineInputBorder(),
+                          prefixIcon: Icon(Icons.schedule_rounded),
+                        ),
+                        items: const [15, 30, 45, 60, 90, 120, 180, 240]
+                            .map(
+                              (value) => DropdownMenuItem(
+                                value: value,
+                                child: Text(
+                                  value < 60
+                                      ? '$value minutes'
+                                      : value == 60
+                                          ? '1 hour'
+                                          : '${value ~/ 60} hour'
+                                              '${value ~/ 60 == 1 ? '' : 's'}'
+                                              '${value % 60 == 0 ? '' : ' ${value % 60} minutes'}',
+                                ),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            updateSheet(() {
+                              estimatedMinutes = value;
+                            });
+                          }
+                        },
                       ),
                       const SizedBox(height: 20),
                       Text(
@@ -965,6 +1004,7 @@ class TasksPageState extends State<TasksPage> {
         category: category,
         dueDate: dueDate,
         priority: priority,
+        estimatedMinutes: estimatedMinutes,
         isCompleted: task?.isCompleted ?? false,
       );
       if (!await _saveTask(updatedTask) || !mounted) return;

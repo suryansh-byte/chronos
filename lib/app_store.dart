@@ -66,6 +66,7 @@ class ChronosTask {
     required this.category,
     required this.dueDate,
     required this.priority,
+    this.estimatedMinutes = 60,
     this.isCompleted = false,
     this.completedAt,
   });
@@ -76,6 +77,7 @@ class ChronosTask {
   final String category;
   final DateTime dueDate;
   final TaskPriority priority;
+  final int estimatedMinutes;
   final bool isCompleted;
   final DateTime? completedAt;
 
@@ -85,6 +87,7 @@ class ChronosTask {
     String? category,
     DateTime? dueDate,
     TaskPriority? priority,
+    int? estimatedMinutes,
     bool? isCompleted,
     DateTime? completedAt,
   }) {
@@ -95,6 +98,7 @@ class ChronosTask {
       category: category ?? this.category,
       dueDate: dueDate ?? this.dueDate,
       priority: priority ?? this.priority,
+      estimatedMinutes: estimatedMinutes ?? this.estimatedMinutes,
       isCompleted: isCompleted ?? this.isCompleted,
       completedAt:
           completedAt ?? (isCompleted == false ? null : this.completedAt),
@@ -108,6 +112,7 @@ class ChronosTask {
         'category': category,
         'dueDate': dueDate.toIso8601String(),
         'priority': priority.name,
+        'estimatedMinutes': estimatedMinutes,
         'isCompleted': isCompleted,
         'completedAt': completedAt?.toIso8601String(),
       };
@@ -122,6 +127,7 @@ class ChronosTask {
           (value) => value.name == json['priority'],
           orElse: () => TaskPriority.medium,
         ),
+        estimatedMinutes: json['estimatedMinutes'] as int? ?? 60,
         isCompleted: json['isCompleted'] as bool? ?? false,
         completedAt: json['completedAt'] == null
             ? null
@@ -342,7 +348,7 @@ class ChronosSettings {
     this.alarmNotifications = true,
     this.scheduleReminders = true,
     this.taskReminders = true,
-    this.aiSuggestions = false,
+    this.aiSuggestions = true,
     this.smartRescheduling = false,
     this.name = 'CHRONOS User',
     this.email = '',
@@ -395,7 +401,7 @@ class ChronosSettings {
         alarmNotifications: json['alarmNotifications'] as bool? ?? true,
         scheduleReminders: json['scheduleReminders'] as bool? ?? true,
         taskReminders: json['taskReminders'] as bool? ?? true,
-        aiSuggestions: json['aiSuggestions'] as bool? ?? false,
+        aiSuggestions: json['aiSuggestions'] as bool? ?? true,
         smartRescheduling: json['smartRescheduling'] as bool? ?? false,
         name: json['name'] as String? ?? 'CHRONOS User',
         email: json['email'] as String? ?? '',

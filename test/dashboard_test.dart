@@ -1,9 +1,5 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:chronos/analytics.dart';
@@ -11,7 +7,6 @@ import 'package:chronos/app_store.dart';
 import 'package:chronos/assistant.dart';
 import 'package:chronos/auth_service.dart';
 import 'package:chronos/clock.dart';
-import 'package:chronos/copilot_service.dart';
 import 'package:chronos/dashboard.dart';
 import 'package:chronos/firebase_sync_service.dart';
 import 'package:chronos/login.dart';
@@ -27,45 +22,6 @@ void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
     await ChronosStore.instance.load();
-  });
-  test('Copilot service sends a prompt and returns its reply', () async {
-    final service = CopilotService(
-      baseUri: Uri.parse('http://127.0.0.1:4317'),
-      client: MockClient((request) async {
-        expect(request.method, 'POST');
-        expect(request.url.path, '/api/chat');
-        expect(jsonDecode(request.body), {'message': 'Plan my day'});
-        return http.Response(
-          jsonEncode({'reply': 'Here is a plan.'}),
-          200,
-        );
-      }),
-    );
-    addTearDown(service.close);
-
-    expect(await service.sendMessage('Plan my day'), 'Here is a plan.');
-  });
-
-  test('Copilot service surfaces backend errors', () async {
-    final service = CopilotService(
-      baseUri: Uri.parse('http://127.0.0.1:4317'),
-      client: MockClient((_) async => http.Response(
-            jsonEncode({'error': 'Copilot sign-in is required.'}),
-            502,
-          )),
-    );
-    addTearDown(service.close);
-
-    await expectLater(
-      service.sendMessage('Hello'),
-      throwsA(
-        isA<CopilotServiceException>().having(
-          (error) => error.message,
-          'message',
-          'Copilot sign-in is required.',
-        ),
-      ),
-    );
   });
 
   testWidgets('all nine screens render without exceptions', (tester) async {

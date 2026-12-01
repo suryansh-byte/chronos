@@ -263,8 +263,8 @@ class _ProfilePageState extends State<ProfilePage> {
             children: [
               _switchTile(
                 icon: Icons.auto_awesome_rounded,
-                title: 'AI Suggestions',
-                subtitle: 'Allow Copilot to use task and event summaries',
+                title: 'Personalized AI planning',
+                subtitle: 'Use saved tasks and events on this device only',
                 value: aiSuggestions,
                 onChanged: (value) => _saveSettings(
                   _settings.copyWith(aiSuggestions: value),

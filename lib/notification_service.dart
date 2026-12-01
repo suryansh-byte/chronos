@@ -16,9 +16,16 @@ class ChronosNotifications {
       FlutterLocalNotificationsPlugin();
   final Map<int, Timer> _webTimers = {};
   bool _initialized = false;
+  Future<void>? _initialization;
 
-  Future<void> initialize() async {
-    if (_initialized) return;
+  Future<void> initialize() {
+    if (_initialized) return Future<void>.value();
+    return _initialization ??= _initialize().whenComplete(() {
+      _initialization = null;
+    });
+  }
+
+  Future<void> _initialize() async {
     tz_data.initializeTimeZones();
     final timezoneInfo = await FlutterTimezone.getLocalTimezone();
     final identifier = timezoneInfo.identifier == 'Asia/Calcutta'

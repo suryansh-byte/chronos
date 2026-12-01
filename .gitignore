@@ -8,6 +8,7 @@
 !/build/web/
 /build/web/*
 !/build/web/**
+build/web/*.map
 coverage/
 *.iml
 *.log
@@ -25,6 +26,5 @@ android/build/
 ios/Flutter/Generated.xcconfig
 ios/Flutter/flutter_export_environment.sh
 
-# Local Copilot runtime data
-copilot-service/node_modules/
-copilot-service/.copilot/
+node_modules/
+.copilot/

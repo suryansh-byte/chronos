@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_store.dart';
-import 'copilot_service.dart';
+import 'chronos_ai.dart';
 
 typedef ChatMessage = ChronosChatMessage;
 
@@ -16,26 +16,24 @@ class _AssistantPageState extends State<AssistantPage> {
   final TextEditingController messageController = TextEditingController();
 
   final ScrollController scrollController = ScrollController();
-  final CopilotService copilotService = CopilotService();
+  final ChronosAi chronosAi = ChronosAi();
 
   final List<ChatMessage> messages = [];
 
   bool showSuggestions = true;
   bool isSending = false;
-  bool isServiceAvailable = false;
 
   final List<String> suggestions = [
-    'Plan my day',
+    'Plan my day tomorrow',
     'What should I focus on?',
-    'Help me organize my tasks',
-    'Find time for studying',
+    'What do I need to finish today?',
+    'Find time for studying tomorrow',
   ];
 
   @override
   void dispose() {
     messageController.dispose();
     scrollController.dispose();
-    copilotService.close();
     super.dispose();
   }
 
@@ -43,7 +41,6 @@ class _AssistantPageState extends State<AssistantPage> {
   void initState() {
     super.initState();
     _loadChatHistory();
-    refreshServiceStatus();
   }
 
   Future<void> _loadChatHistory() async {
@@ -74,14 +71,6 @@ class _AssistantPageState extends State<AssistantPage> {
     }
   }
 
-  Future<void> refreshServiceStatus() async {
-    final isAvailable = await copilotService.checkAvailability();
-    if (!mounted) return;
-    setState(() {
-      isServiceAvailable = isAvailable;
-    });
-  }
-
   // ---------------- SEND MESSAGE ----------------
 
   Future<void> sendMessage([String? suggestedMessage]) async {
@@ -106,10 +95,7 @@ class _AssistantPageState extends State<AssistantPage> {
     scrollToBottom();
 
     try {
-      final response = await copilotService.sendMessage(
-        text,
-        appContext: _buildAppContext(),
-      );
+      final response = await chronosAi.respond(text);
       if (!mounted) return;
       final assistantMessage = ChatMessage(
         text: response,
@@ -119,10 +105,10 @@ class _AssistantPageState extends State<AssistantPage> {
       setState(() => messages.add(assistantMessage));
       await _saveChatMessage(assistantMessage);
       scrollToBottom();
-    } on CopilotServiceException catch (error) {
+    } on Exception catch (error) {
       if (!mounted) return;
       final errorMessage = ChatMessage(
-        text: error.message,
+        text: 'CHRONOS AI could not complete that request: $error',
         isUser: false,
         time: DateTime.now(),
         isError: true,
@@ -139,37 +125,6 @@ class _AssistantPageState extends State<AssistantPage> {
         });
       }
     }
-  }
-
-  String? _buildAppContext() {
-    final store = ChronosStore.instance;
-    if (!store.settings.aiSuggestions) return null;
-    final now = DateTime.now();
-    final through = now.add(const Duration(days: 7));
-    final tasks = store.tasks
-        .where(
-          (task) =>
-              !task.isCompleted &&
-              !task.dueDate.isBefore(DateUtils.dateOnly(now)) &&
-              task.dueDate.isBefore(through),
-        )
-        .map(
-          (task) =>
-              '- ${task.title} (due ${task.dueDate.toLocal().toString().split(' ').first})',
-        )
-        .join('\n');
-    final events = store.events
-        .where(
-          (event) =>
-              !event.startsAt.isBefore(now) && event.startsAt.isBefore(through),
-        )
-        .map(
-          (event) =>
-              '- ${event.title} at ${event.startsAt.toLocal().toString()}',
-        )
-        .join('\n');
-    return 'Upcoming tasks:\n${tasks.isEmpty ? '(none)' : tasks}\n'
-        'Upcoming schedule events:\n${events.isEmpty ? '(none)' : events}';
   }
 
   // ---------------- SCROLL CHAT ----------------
@@ -264,40 +219,48 @@ class _AssistantPageState extends State<AssistantPage> {
             ),
           ),
           const SizedBox(width: 11),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'COPILOT',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.1,
-                  color: theme.colorScheme.onSurface,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'CHRONOS AI',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.1,
+                    color: theme.colorScheme.onSurface,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 3),
-              Row(
-                children: [
-                  Container(
-                    height: 7,
-                    width: 7,
-                    decoration: BoxDecoration(
-                      color: isServiceAvailable ? Colors.green : Colors.orange,
-                      shape: BoxShape.circle,
+                const SizedBox(height: 3),
+                Row(
+                  children: [
+                    Container(
+                      height: 7,
+                      width: 7,
+                      decoration: const BoxDecoration(
+                        color: Colors.green,
+                        shape: BoxShape.circle,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 5),
-                  Text(
-                    isServiceAvailable ? 'Service online' : 'Service offline',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: theme.colorScheme.onSurfaceVariant,
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        'On-device planner',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -340,11 +303,8 @@ class _AssistantPageState extends State<AssistantPage> {
           const SizedBox(width: 9),
           Expanded(
             child: Text(
-              isServiceAvailable
-                  ? ChronosStore.instance.settings.aiSuggestions
-                      ? 'Copilot can use your task and event summaries.'
-                      : 'Only your message is sent. Enable AI Suggestions in Profile to share summaries.'
-                  : 'Copilot is offline. Start the local service to chat.',
+              'Runs on this device using your saved tasks, deadlines, focus '
+              'sessions, and calendar events. No AI backend is required.',
               style: TextStyle(
                 fontSize: 10,
                 color: theme.colorScheme.onSurfaceVariant,
@@ -410,7 +370,8 @@ class _AssistantPageState extends State<AssistantPage> {
           const SizedBox(height: 12),
           Center(
             child: Text(
-              'Hello! I am Copilot. Ask me anything to help organize your day.',
+              'Hello! I am CHRONOS AI. I can plan around your saved events, '
+              'prioritize tasks, and help you stay on track.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
@@ -681,7 +642,7 @@ class _AssistantPageState extends State<AssistantPage> {
                 textCapitalization: TextCapitalization.sentences,
                 onSubmitted: (_) => sendMessage(),
                 decoration: InputDecoration(
-                  hintText: 'Ask Copilot anything...',
+                  hintText: 'Ask CHRONOS AI to plan your time...',
                   hintStyle: TextStyle(
                     fontSize: 12,
                     color: theme.colorScheme.onSurfaceVariant,
