@@ -21,6 +21,7 @@ coverage/
 *.keystore
 key.properties
 android/local.properties
+android/build/
 ios/Flutter/Generated.xcconfig
 ios/Flutter/flutter_export_environment.sh
 
