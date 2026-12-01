@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "732407091440",
+    "project_id": "chronos-9e478",
+    "storage_bucket": "chronos-9e478.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:732407091440:android:67feda6ba7af0800877235",
+        "android_client_info": {
+          "package_name": "app.chronos.chronos"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "732407091440-u5vh2i35hv038n868rkt4emasduvm1ko.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.chronos.chronos",
+            "certificate_hash": "f253dc0e62bc17fba70218261d3458f8d3315292"
+          }
+        },
+        {
+          "client_id": "732407091440-jmd1sgdjopaovo23rk0h0q5hhonshlhq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9T_OE-EPPN1vj5wGhxJ3X5r7Rzmj6mPI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "732407091440-jmd1sgdjopaovo23rk0h0q5hhonshlhq.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "732407091440-hf77ml76jndocm41ngjqh0358q3phues.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "app.chronos.chronos"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
