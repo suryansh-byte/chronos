@@ -21,7 +21,10 @@ class ChronosNotifications {
     if (_initialized) return;
     tz_data.initializeTimeZones();
     final timezoneInfo = await FlutterTimezone.getLocalTimezone();
-    tz.setLocalLocation(tz.getLocation(timezoneInfo.identifier));
+    final identifier = timezoneInfo.identifier == 'Asia/Calcutta'
+        ? 'Asia/Kolkata'
+        : timezoneInfo.identifier;
+    tz.setLocalLocation(tz.getLocation(identifier));
 
     await _plugin.initialize(
       settings: const InitializationSettings(

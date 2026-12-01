@@ -49392,6 +49392,7 @@ break}A.bcl()
 s=3
 return A.m(A.adL(),$async$eb)
 case 3:o=b.a
+if(o==="Asia/Calcutta")o="Asia/Kolkata"
 $.nO.b=$.aLH().e5(o)
 s=4
 return A.m(p.a.OA(B.GM),$async$eb)
