@@ -4,7 +4,10 @@
 .flutter-plugins
 .flutter-plugins-dependencies
 .packages
-build/
+/build/*
+!/build/web/
+/build/web/*
+!/build/web/**
 coverage/
 *.iml
 *.log

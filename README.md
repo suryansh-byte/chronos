@@ -53,6 +53,10 @@ flutter analyze
 flutter test
 ```
 
+The Vercel deployment serves the prebuilt Flutter web bundle from `build/web`.
+After changing the app, run `flutter build web --release` before pushing so the
+hosted preview includes the updated UI.
+
 Native release builds and notification behavior should be validated on the
 target Android/iOS devices with the required platform toolchains and
 permissions.
