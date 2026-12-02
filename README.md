@@ -1,6 +1,20 @@
 # CHRONOS
 
-CHRONOS is a cross-platform Flutter time, task, and schedule application.
+### An AI-Powered Personal Time Management & Productivity System
+**Developed by Suryansh Sahu**
+
+CHRONOS is an intelligent time-management application designed to transform
+the way people organize their schedules, manage tasks, and utilize their time.
+By combining clock utilities, smart scheduling, task management, productivity
+analytics, and an intelligent AI assistant into one unified platform, CHRONOS
+aims to go beyond traditional productivity applications. Its vision is to
+build a personal AI companion that understands users' priorities, helps them
+plan their days, optimizes their schedules, and adapts to their changing
+routines — making time management smarter, more organized, and effortless.
+
+## Deployment
+
+Try the live app: [https://chronos-tau-seven.vercel.app/](https://chronos-tau-seven.vercel.app/)
 
 ## Architecture
 
